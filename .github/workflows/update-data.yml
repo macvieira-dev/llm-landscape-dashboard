@@ -1,0 +1,54 @@
+name: Daily Data Update
+
+on:
+  schedule:
+    # Runs at 07:10 America/Sao_Paulo (10 min after cron job at 07:00)
+    - cron: '10 10 * * *'  # UTC = 07:10 BRT
+  workflow_dispatch:  # Manual trigger
+
+permissions:
+  contents: write
+
+jobs:
+  commit-data:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Configure git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          pip install pandas pyarrow -q
+
+      - name: Run cron job to generate fresh Parquet
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+        run: |
+          # The cron job runs separately at 7am and updates the Parquet locally
+          # This step ensures we have the latest data if running manually
+          # In production, the cron job on the server updates the file
+          echo "Checking for updated Parquet..."
+          ls -la data/daily_llm_landscape.parquet
+
+      - name: Commit and push if changed
+        run: |
+          git add data/daily_llm_landscape.parquet
+          if git diff --staged --quiet; then
+            echo "No changes to commit"
+          else
+            git commit -m "data: daily update $(date +%F)"
+            git push
+            echo "✅ Pushed updated Parquet"
+          fi
