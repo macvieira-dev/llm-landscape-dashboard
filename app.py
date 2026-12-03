@@ -103,9 +103,72 @@ col4.metric("Dias cobertos", filtered["date"].nunique() if "date" in filtered el
 # ──────────────────────────────────────────────
 # Tabs
 # ──────────────────────────────────────────────
-tab_table, tab_charts, tab_trends, tab_export = st.tabs([
-    "📋 Tabela", "📊 Gráficos", "📈 Tendências", "⬇️ Exportar"
+tab_recommendations, tab_table, tab_charts, tab_trends, tab_export = st.tabs([
+    "🎯 Recomendações", "📋 Tabela", "📊 Gráficos", "📈 Tendências", "⬇️ Exportar"
 ])
+
+# ──────────────────────────────────────────────
+# Tab 0: Recomendações de Configuração
+# ──────────────────────────────────────────────
+with tab_recommendations:
+    st.subheader("🎯 Recomendações de Configuração (do relatório diário)")
+
+    st.markdown("---")
+
+    # Modelos para ADICIONAR
+    st.markdown("### ✅ Modelos para ADICIONAR nos workflows")
+    add_models = [
+        ("particle-ai/particle-1:free", "coding agent especializado (novo Oct 28), base DeepSeek V4.1 Flash"),
+        ("recursive/flint-v1.0:free", "coding agent leve 40B MoE (novo Oct 21)"),
+        ("inclusionai/ling-3.2-flash:free", "reasoning híbrido 1M context, thinking mode toggleável (novo Nov 13)"),
+        ("baidu/ernie-5.5-flash-preview:free", "top intelligence free (31.0), 1M context (novo Nov 10)"),
+    ]
+    for model, desc in add_models:
+        st.markdown(f"**1.** `{model}` — {desc}")
+
+    st.markdown("---")
+
+    # Modelos para REMOVER
+    st.markdown("### ❌ Modelos para REMOVER/DEPRECAR")
+    remove_models = [
+        ("inclusionai/ling-3.2-flash:free", "REMOVIDO do OpenRouter (tornou-se paid $0.30/$0.90 por 1M tokens em 2026-12-01)"),
+        ("dots-studio/dots-3-note-preview:free", "removido (expiração 31 Dec 2026)"),
+        ("thinkingmachines/inkling:free / inkling-small:free", "tornaram-se paid"),
+        ("cohere/north-mini-code:free", "removido do OpenRouter"),
+    ]
+    for model, desc in remove_models:
+        st.markdown(f"• `{model}` — {desc}")
+
+    st.markdown("---")
+
+    # Fallbacks Recomendados
+    st.markdown("### 🔄 Fallbacks Recomendados (cadeia de prioridade)")
+    fallbacks = {
+        "Código": "Nemotron 3.5 Super VL → Particle-1 → Flint → gpt-oss-120b (Groq) → Qwen3.8-27B (Groq) → Gemma 4 31B",
+        "Raciocínio": "Nemotron 3 Ultra → Nemotron 3.5 Super VL → ERNIE 5.5 Flash → gpt-oss-120b → Ling 3.2 Flash",
+        "Decisões": "Decider v1.3 → Decider Flash → Nemotron 3.5 Super VL → Nemotron 3 Ultra",
+        "Contexto Longo": "ERNIE 5.5 Flash → Nemotron 3.5 Super VL → Nemotron 3 Ultra → Particle-1 → Ling 3.2 Flash",
+    }
+    for cat, chain in fallbacks.items():
+        st.markdown(f"**{cat}:** {chain}")
+
+    st.markdown("---")
+
+    # Alertas
+    st.markdown("### ⚠️ Alertas")
+    alerts = [
+        ("OpenRouter", "ling-3.2-flash:free removido (paid agora) — atualizar configs que usavam", "warning"),
+        ("OpenRouter", "Limite 50 req/dia (ou 1K após $10 créditos) — não serve para produção", "warning"),
+        ("Groq", "qwen3.8-27b marcado como \"preview\" — pode ser aposentado sem aviso", "warning"),
+        ("Fireworks", "Apenas $1 crédito inicial — não é tier free recorrente", "warning"),
+        ("Together AI", "Sem free tier — requer $15 mínimo", "warning"),
+        ("Novo líder", "baidu/ernie-5.5-flash-preview:free Intelligence Index 31.0 supera Nemotron 3.5 Super VL (14.0)", "success"),
+    ]
+    for source, msg, level in alerts:
+        if level == "warning":
+            st.warning(f"**{source}:** {msg}")
+        elif level == "success":
+            st.success(f"**{source}:** {msg}")
 
 # ──────────────────────────────────────────────
 # Tab 1: Tabela interativa
