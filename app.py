@@ -331,15 +331,16 @@ with tab_daily:
         st.subheader("📅 Daily Free LLM Landscape")
         
         # Category tabs within daily
-        cat_tabs = st.tabs(["🏆 Código", "🧠 Raciocínio", "⚖️ Decisões/Análise", "📏 Contexto Longo", "🎯 Especializadas", "🆕 Novidades", "💰 Alertas Preço"])
+        cat_tabs_list = st.tabs(["🏆 Código", "🧠 Raciocínio", "⚖️ Decisões/Análise", "📏 Contexto Longo", "🎯 Especializadas", "🆕 Novidades", "💰 Alertas Preço"])
         
         categories_map = {
             0: "Código", 1: "Raciocínio", 2: "Decisões/Análise", 
             3: "Contexto Longo", 4: "Especializadas", 5: "Novidade_Modelo", 6: "Alerta_Preco"
         }
         
-        for i, (tab, cat) in enumerate(cat_tabs.items()):
+        for i, tab in enumerate(cat_tabs_list):
             with tab:
+                cat = categories_map[i]
                 cat_data = daily_filtered[daily_filtered["category"] == cat] if "category" in daily_filtered.columns else pd.DataFrame()
                 if cat_data.empty:
                     st.info(f"Nenhum dado para {cat}")
